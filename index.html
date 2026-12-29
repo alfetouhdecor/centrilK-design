@@ -241,7 +241,7 @@ for(const side of [-1,1])rounded(shell,.095,H+.08,D+.16,side*(W/2-.012),H/2+.025
 const doors=[];for(const sign of [-1,1]){const hinge=new T.Group();hinge.position.set(sign*(W/2-.15),H/2+.065,-D/2+.035);shell.add(hinge);const p=new T.Group();p.position.x=-sign*(W/4-.10);hinge.add(p);const pw=W/2-.19,ph=H-.16;rounded(p,pw,ph,.055,0,0,0,wood,.012);for(let i=0;i<39;i++)rounded(p,.026,ph-.045,.025,-pw/2+.035+i*(pw-.07)/38,0,-.035,wood,.005);rounded(p,.20,.023,.04,-sign*(pw/2-.15),ph/2-.07,-.055,brass,.004);doors.push({hinge,sign:-sign});}
 for(let i=0;i<72;i++)rounded(shell,.024,H-.20,.04,-W/2+.15+i*(W-.30)/71,H/2+.065,.37,wood,.006);
 box(shell,W-.27,.035,.05,0,H-.01,.40,led);
-const under=new T.PointLight(0xffaf58,1.4,2.9,2);under.position.set(0,.16,.51);shell.add(under);
+const under=new T.PointLight(0xffaf58,1.8,2.9,2);under.position.set(0,.16,.51);shell.add(under);
 const sinkMat=new T.MeshStandardMaterial({color:'#282724',roughness:.28,metalness:.8});
 rounded(shell,.60,.014,.40,-.65,H+.112,.02,sinkMat,.07);
 rounded(shell,.55,.018,.34,-.65,H+.124,.02,dark,.055);
@@ -254,8 +254,44 @@ const bowl=new T.Mesh(new T.LatheGeometry([new T.Vector2(0,0),new T.Vector2(.19,
 const chairs=new T.Group();group.add(chairs);for(const x of [-.95,0,.95]){const st=new T.Group();st.position.set(x,0,.95);chairs.add(st);rounded(st,.55,.10,.48,0,.73,0,leather,.10);rounded(st,.52,.40,.09,0,.99,.18,leather,.095).rotation.x=-.13;for(const lx of [-.19,.19])for(const lz of [-.15,.15])rod(st,[lx,.70,lz],[lx*1.32,.03,lz*1.35],.016,frameMat);for(const lz of [-.18,.18])rod(st,[-.23,.29,lz],[.23,.29,lz],.012,frameMat);for(const lx of [-.23,.23])rod(st,[lx,.29,-.18],[lx,.29,.18],.012,frameMat);for(const lx of [-.18,.18])rod(st,[lx,.72,.15],[lx,.99,.18],.012,frameMat)}
 // Architectural showroom with warm light, dark joinery and a window wall.
 const room=new T.Group();scene.add(room);
-const floorMat=new T.MeshStandardMaterial({color:'#4d4135',roughness:.75,metalness:.04});
+// Large-format honed bronze-grey limestone: world-scaled tiles, fine recessed grout,
+// layered mineral grain, surface relief and independent roughness.
+function makeStoneFloor(){
+ const size=1024,tile=512;
+ const albedo=document.createElement('canvas'),relief=document.createElement('canvas'),rough=document.createElement('canvas');
+ for(const c of [albedo,relief,rough])c.width=c.height=size;
+ const ac=albedo.getContext('2d'),bc=relief.getContext('2d'),rc=rough.getContext('2d');
+ const col=ac.createImageData(size,size),bump=bc.createImageData(size,size),rgh=rc.createImageData(size,size);
+ let fs=83271;const rand=()=>((fs=(Math.imul(fs,1664525)+1013904223)>>>0)/4294967296);
+ function noiseGrid(n){const g=new Float32Array(n*n);for(let i=0;i<g.length;i++)g[i]=rand();return {g,n}}
+ const grids=[noiseGrid(9),noiseGrid(27),noiseGrid(85),noiseGrid(221)];
+ function sample(o,x,y){const n=o.n,X=x*n/size,Y=y*n/size,ix=Math.floor(X),iy=Math.floor(Y);let u=X-ix,v=Y-iy;u=u*u*(3-2*u);v=v*v*(3-2*v);const a=((ix%n)+n)%n,b=((iy%n)+n)%n,c=(a+1)%n,d=(b+1)%n;return (o.g[b*n+a]*(1-u)+o.g[b*n+c]*u)*(1-v)+(o.g[d*n+a]*(1-u)+o.g[d*n+c]*u)*v}
+ const variations=[-5,3,0,5];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const p=(y*size+x)*4,tx=x%tile,ty=y%tile,edge=Math.min(tx,ty,tile-1-tx,tile-1-ty);
+  const index=(Math.floor(y/tile)*2+Math.floor(x/tile));const n1=sample(grids[0],x,y),n2=sample(grids[1],x,y),n3=sample(grids[2],x,y),n4=sample(grids[3],x,y);
+  const mineral=(n1-.5)*24+(n2-.5)*15+(n3-.5)*10+(n4-.5)*6+(rand()-.5)*6;
+  const v=Math.abs(Math.sin(x*.013-y*.008+n1*5+n2*.9+index*1.8));
+  const vein=Math.pow(1-v,20)*10*Math.max(0,n2-.22);
+  const base=variations[index]+mineral+vein;
+  const seam=edge<1.5,bevel=edge<3;
+  col.data[p]=seam?72:bevel?103:119+base;col.data[p+1]=seam?66:bevel?92:108+base;col.data[p+2]=seam?59:bevel?81:94+base;col.data[p+3]=255;
+  const reliefValue=seam?40:bevel?112:153+(n3-.5)*19+(n4-.5)*11;
+  bump.data[p]=bump.data[p+1]=bump.data[p+2]=reliefValue;bump.data[p+3]=255;
+  const roughValue=seam?218:92+(n2-.5)*30+(n3-.5)*16;
+  rgh.data[p]=rgh.data[p+1]=rgh.data[p+2]=roughValue;rgh.data[p+3]=255;
+ }
+ ac.putImageData(col,0,0);bc.putImageData(bump,0,0);rc.putImageData(rgh,0,0);
+ function tileMap(c,color){const t=new T.CanvasTexture(c);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(30,30);t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}
+ return {map:tileMap(albedo,true),bumpMap:tileMap(relief,false),roughnessMap:tileMap(rough,false)};
+}
+const tileMaps=makeStoneFloor();
+const floorMat=new T.MeshPhysicalMaterial({...tileMaps,color:0xffffff,roughness:.88,metalness:.015,bumpScale:.022,clearcoat:.22,clearcoatRoughness:.32,envMapIntensity:.60});
 const floor=new T.Mesh(new T.PlaneGeometry(60,60),floorMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// Soft warm pools under the illuminated cabinetry, reflected by the honed stone.
+for(const x of [-1.03,1.03]){const l=new T.PointLight(0xffc17c,.65,1.75,2);l.position.set(x,.16,-.48);shell.add(l)}
+const floorFill=new T.PointLight(0xffdbac,2.8,6,2);floorFill.position.set(-3.3,2.15,2.6);room.add(floorFill);
+const floorDaylight=new T.PointLight(0xdce6ec,2.5,7,2);floorDaylight.position.set(4.4,2.6,-2.9);room.add(floorDaylight);
 box(room,15,5,.16,0,2.5,-4.6,wallMat);box(room,.15,5,10,-6.0,2.5,0,wallMat);
 const wallStone=new T.MeshPhysicalMaterial({map:stoneTextures.black,roughness:.38,clearcoat:.18});
 box(room,7.1,1.0,.08,-.45,1.78,-4.39,wallStone);
