@@ -88,6 +88,36 @@
 #faq .faq-list details[open]::after{box-shadow:inset 0 -3px 13px #ffbd7855}
 @media(max-width:900px){#about.kim{grid-template-columns:56% 44%}#about .kim-copy{padding-right:4vw}#faq .faq-copy{padding-left:1vw}#faq .faq-list summary{padding:19px 16px;gap:12px}#faq .faq-answer{padding-left:66px}}
 @media(max-width:760px){#about.kim{grid-template-columns:1fr;min-height:0}#about .kim-photo{height:auto;padding:45px 6vw 10px}#about .kim-photo img{height:auto;width:auto;max-width:90%;max-height:65svh}#about.editorial-loaded .kim-photo{height:clamp(330px,95vw,540px);padding:0}#about.editorial-loaded .kim-photo img{object-position:50% 40%}#about.editorial-loaded .kim-photo:after{background:linear-gradient(0deg,#1b1510,transparent 25%)}#about .kim-copy{padding:35px 6vw 60px}#about .kim-copy h2{font-size:clamp(48px,11vw,78px)}#faq.faq-lux{grid-template-columns:1fr;min-height:100svh;padding:90px 6vw 50px}#faq .faq-copy{padding:0}#faq .faq-decor{width:100%;opacity:.35}#faq .faq-list{padding-top:30px}#faq .faq-list summary{min-height:64px;padding:16px 12px;grid-template-columns:28px 1fr 16px;font-size:16px;gap:10px}#faq .faq-answer{padding:0 18px 22px 50px;font-size:14px}}
+</style><style id="portrait-and-faq-correction">
+/* Preserve the original portrait without artificial backdrop when the editorial asset is missing. */
+#about.kim{grid-template-columns:63% 37%;min-height:100svh;background:#1a1510;isolation:isolate}
+#about:not(.editorial-loaded) .kim-architecture{display:none}
+#about:not(.editorial-loaded) .kim-photo::before{display:none}
+#about:not(.editorial-loaded) .kim-photo::after{display:none}
+#about:not(.editorial-loaded) .kim-photo{padding:clamp(65px,9vh,100px) 3vw 40px 5vw;background:radial-gradient(ellipse at 50% 50%,#4b3323 0%,#2b2018 45%,#1a1510 78%)}
+#about:not(.editorial-loaded) .kim-photo img{height:clamp(350px,72svh,700px);max-width:100%;width:auto;object-fit:contain;box-shadow:none;border-radius:2px;transform:none!important}
+#about .kim-copy{padding:85px 4.5vw 65px 1vw}
+#about .kim-copy h2{font-size:clamp(48px,6vw,100px);white-space:nowrap}
+#about.editorial-loaded .kim-photo{padding:0;background:#211810;min-height:100svh}
+#about.editorial-loaded .kim-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 48%}
+#about.editorial-loaded .kim-photo:after{background:linear-gradient(90deg,transparent 91%,#1a1510 100%)}
+#faq.faq-lux{min-height:100svh;padding:clamp(100px,14vh,150px) 4.5vw clamp(90px,12vh,130px);background:linear-gradient(90deg,#251b14 0%,#1b1511 34%,#17130f 65%);grid-template-columns:37% 63%;align-content:center}
+#faq .faq-decor{width:36%;opacity:1;inset:0 auto 0 0;overflow:hidden;background:linear-gradient(90deg,#302115,#1b1511 58%,#17130f)}
+#faq .faq-decor::before{content:"";position:absolute;inset:0 auto 0 0;width:18%;background:repeating-linear-gradient(90deg,#1b120c 0 9px,#69482f 10px 14px,#342419 15px 23px);mask-image:linear-gradient(90deg,#000 60%,transparent);z-index:0}
+#faq .faq-decor img{position:absolute;inset:auto auto 0 0;width:100%;height:auto;max-height:39%;object-fit:contain;object-position:left bottom;filter:none;mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 100%)}
+#faq .faq-decor::after{background:linear-gradient(90deg,transparent 0%,transparent 62%,#17130f 100%);z-index:1}
+#faq .faq-copy{padding:0 3vw 0 4.5vw;align-self:start}
+#faq .faq-copy h2{font-size:clamp(45px,4.3vw,75px);line-height:.98}
+#faq .faq-copy p{max-width:310px;color:#ede4d9;text-shadow:none}
+#faq .faq-list{padding:12px 0 0}
+#faq .faq-list details{margin-bottom:clamp(12px,1.7vh,20px);background:#191410e8;border-color:#b4967344}
+#faq .faq-list details[open]{background:#221810;border-color:#e1af79;box-shadow:0 0 16px #d5a06530,inset 0 -1px 9px #e1af7935}
+#faq .faq-list details[open]::before{background:linear-gradient(90deg,#221810 52%,#221810e6 70%,#22181030 100%),url('/assets/project-kitchen.webp') right 45% /32% auto no-repeat;opacity:.54}
+#faq .faq-list details[open] summary{min-height:clamp(72px,9vh,92px)}
+#faq .faq-list summary{min-height:clamp(65px,8vh,80px)}
+#faq .faq-answer{padding-bottom:30px}
+@media(max-width:1100px){#about.kim{grid-template-columns:58% 42%}#about .kim-copy h2{font-size:clamp(45px,5.7vw,75px)}#faq .faq-copy{padding-left:2vw}}
+@media(max-width:760px){#about.kim{grid-template-columns:1fr;min-height:0}#about:not(.editorial-loaded) .kim-photo{padding:65px 6vw 10px}#about:not(.editorial-loaded) .kim-photo img{height:auto;max-height:65svh;max-width:90%}#about.editorial-loaded .kim-photo{min-height:0;height:clamp(350px,95vw,580px)}#about .kim-copy{padding:30px 6vw 65px}#about .kim-copy h2{font-size:clamp(45px,11vw,78px);white-space:normal}#faq.faq-lux{grid-template-columns:1fr;padding:85px 6vw 60px}#faq .faq-copy{padding:0}#faq .faq-decor{width:100%;opacity:.3}#faq .faq-decor img{max-height:28%}#faq .faq-list{padding-top:25px}#faq .faq-list summary{min-height:62px}#faq .faq-answer{padding-bottom:22px}}
 </style></head><body>
 <a class="skip" href="#content">Skip cinematic introduction</a>
 <header><a href="#home" class="logo" aria-label="centriKdesign home">centri<b>K</b>design</a><div class="lux-topnav" aria-label="Main navigation"><a href="#content">Vision</a><a href="#studio">Cabinetry</a><a href="#content">Materials</a><a href="#work">Concepts</a><a href="#about">Approach</a></div><a class="topcta" href="#contact">Start a project ↗</a></header>
